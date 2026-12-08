@@ -1,0 +1,12 @@
+{
+  "name": "bookeasy",
+  "version": "1.0.0",
+  "description": "Smart appointment booking for local businesses in India",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "razorpay": "^2.9.2"
+  }
+}
