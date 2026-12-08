@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookEasy — Appointment Booking for Local Businesses</title>
+<meta name="description" content="Smart appointment booking for salons, clinics, tutors and more across Maharashtra. Set up your free booking page in 3 minutes.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+:root {
+  --ink:#0F0F1A; --ink-2:#3D3D52; --ink-3:#7C7C94; --line:#EBEBF0;
+  --surface:#F5F5FA; --white:#fff;
+  --indigo:#4F46E5; --indigo-d:#3730A3; --indigo-l:#EEF2FF; --indigo-mid:#818CF8;
+  --teal:#0D9488; --teal-d:#0F766E; --teal-l:#CCFBF1;
+  --ok:#059669; --ok-bg:#D1FAE5;
+  --warn:#D97706; --warn-bg:#FEF3C7;
+  --muted-bg:#F3F4F6; --muted-fg:#9CA3AF;
+  --wa:#25D366;
+  --r:12px; --rs:8px; --r-l:20px;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);
+  --sh-s:0 1px 2px rgba(0,0,0,.06);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.5;color:var(--ink);background:var(--surface);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+button,input,select{font-family:inherit;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:var(--r);padding:14px 20px;font-size:15px;font-weight:600;letter-spacing:-.01em;cursor:pointer;transition:all .15s ease;}
+.btn-primary{background:var(--indigo);color:#fff;box-shadow:0 1px 2px rgba(79,70,229,.3),0 4px 12px rgba(79,70,229,.2);}
+.btn-primary:hover{background:var(--indigo-d);transform:translateY(-1px);}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:0 1px 2px rgba(13,148,136,.3),0 4px 12px rgba(13,148,136,.2);}
+.btn-teal:hover{background:var(--teal-d);transform:translateY(-1px);}
+.btn-teal:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+.btn-ghost-white{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);}
+.btn-ghost-white:hover{background:rgba(255,255,255,.2);}
+.btn-outline{background:var(--white);color:var(--ink);border:1.5px solid var(--line);box-shadow:var(--sh-s);}
+.btn-outline:hover{border-color:var(--indigo);color:var(--indigo);}
+.btn-muted{background:var(--muted-bg);color:var(--muted-fg);}
+.btn-wa{background:var(--wa);color:#fff;}
+.btn-wa:hover{background:#1EB855;}
+.btn-sm{padding:10px 16px;font-size:13px;border-radius:var(--rs);}
+
+/* ── FIELDS ── */
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase;}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--rs);font-size:15px;color:var(--ink);background:var(--white);outline:none;transition:border-color .15s;-webkit-appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--indigo);}
+.field input::placeholder{color:var(--ink-3);}
+.field-teal input:focus{border-color:var(--teal);}
+.field-err input{border-color:#EF4444;}
+.err-msg{font-size:12px;color:#EF4444;margin-top:4px;}
+
+/* ── CARDS ── */
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;}
+.sh{font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.02em;text-transform:uppercase;margin-bottom:10px;}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;font-size:12px;font-weight:600;white-space:nowrap;}
+.pill-ok{background:var(--ok-bg);color:var(--ok);}
+.pill-warn{background:var(--warn-bg);color:var(--warn);}
+.pill-muted{background:var(--muted-bg);color:var(--muted-fg);}
+.back-btn{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:none;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer;flex-shrink:0;transition:background .15s;}
+.back-btn:hover{background:rgba(255,255,255,.28);}
+.back-btn-dark{background:var(--muted-bg);color:var(--ink-2);}
+.back-btn-dark:hover{background:var(--line);}
+.cal-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;}
+.cal-strip::-webkit-scrollbar{display:none;}
+.cal-day{flex-shrink:0;width:52px;height:68px;border-radius:var(--rs);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--white);border:1.5px solid var(--line);cursor:pointer;transition:all .15s;}
+.cal-day-name{font-size:10px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;}
+.cal-day-num{font-size:20px;font-weight:700;margin-top:2px;}
+.cal-day.owner-sel{background:var(--indigo);border-color:var(--indigo);color:#fff;}
+.cal-day.owner-sel .cal-day-name{color:rgba(255,255,255,.75);}
+.cal-day.cust-sel{background:var(--teal);border-color:var(--teal);color:#fff;}
+.cal-day.cust-sel .cal-day-name{color:rgba(255,255,255,.75);}
+.divider{height:1px;background:var(--line);margin:20px 0;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:var(--r);padding:12px 20px;font-size:14px;font-weight:500;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+
+/* ── LANDING ── */
+#landing{background:linear-gradient(160deg,#1E1B4B 0%,#312E81 50%,#4338CA 100%);color:#fff;align-items:center;justify-content:center;text-align:center;padding:56px 24px;}
+.brand-mark{width:68px;height:68px;background:var(--indigo);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;box-shadow:0 8px 24px rgba(79,70,229,.5);}
+.brand-mark svg{width:32px;height:32px;}
+#landing h1{font-size:clamp(28px,7vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:14px;}
+#landing h1 em{color:var(--indigo-mid);font-style:normal;}
+#landing .sub{font-size:16px;color:rgba(255,255,255,.7);max-width:340px;margin:0 auto 32px;line-height:1.6;}
+.feature-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:36px;}
+.feature-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:var(--rs);padding:7px 13px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;}
+.feature-pill span{opacity:.6;font-size:11px;}
+.landing-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;margin:0 auto;}
+.trust-line{margin-top:28px;font-size:12px;color:rgba(255,255,255,.45);}
+
+/* ── ONBOARDING ── */
+#onboarding{background:var(--white);}
+.ob-top{background:linear-gradient(160deg,#1E1B4B,#4338CA);padding:20px 20px 32px;color:#fff;}
+.ob-nav{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.owner-tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.65);padding:4px 10px;border:1px solid rgba(255,255,255,.2);border-radius:var(--rs);}
+.progress-bar{display:flex;gap:5px;margin-bottom:16px;}
+.pip{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.2);transition:background .25s;}
+.pip.on{background:rgba(255,255,255,.9);}
+.ob-top h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:5px;}
+.ob-top p{font-size:14px;color:rgba(255,255,255,.65);}
+.ob-body{padding:24px 20px;flex:1;overflow-y:auto;}
+.biz-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.biz-tile{border:1.5px solid var(--line);border-radius:var(--r);padding:18px 14px;cursor:pointer;text-align:center;transition:all .15s;background:var(--white);user-select:none;}
+.biz-tile:hover{border-color:var(--indigo);background:var(--indigo-l);}
+.biz-tile.on{border-color:var(--indigo);background:var(--indigo-l);box-shadow:0 0 0 3px rgba(79,70,229,.12);}
+.biz-tile-icon{font-size:30px;margin-bottom:8px;display:block;}
+.biz-tile-name{font-size:13px;font-weight:700;color:var(--ink);}
+.biz-tile-hint{font-size:11px;color:var(--ink-3);margin-top:3px;}
+.tag-wrap{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{padding:8px 14px;border:1.5px solid var(--line);border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;background:var(--white);color:var(--ink-2);}
+.tag:hover{border-color:var(--indigo);color:var(--indigo);}
+.tag.on{border-color:var(--indigo);background:var(--indigo-l);color:var(--indigo);font-weight:600;}
+
+/* ── DASHBOARD ── */
+#dashboard{background:var(--surface);}
+.dash-top-bar{background:linear-gradient(160deg,#1E1B4B,#4338CA);padding:18px 20px 52px;color:#fff;}
+.dash-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.dash-wordmark{font-size:17px;font-weight:800;letter-spacing:-.03em;color:#fff;}
+.dash-wordmark em{color:var(--indigo-mid);font-style:normal;}
+.dash-notif-btn{width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.dash-greeting{font-size:20px;font-weight:700;letter-spacing:-.02em;}
+.dash-sub{font-size:13px;color:rgba(255,255,255,.6);margin-top:3px;}
+.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-36px 16px 0;position:relative;z-index:2;}
+.stat-card{background:var(--white);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);}
+.stat-label{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;}
+.stat-value{font-size:28px;font-weight:800;letter-spacing:-.03em;margin:4px 0 2px;color:var(--ink);}
+.stat-delta{font-size:12px;font-weight:600;color:var(--ok);}
+.dash-body{padding:20px 16px 90px;margin-top:16px;}
+.qa-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px;}
+.qa-tile{background:var(--white);border:none;border-radius:var(--rs);padding:14px 6px 12px;cursor:pointer;text-align:center;box-shadow:var(--sh-s);transition:all .15s;}
+.qa-tile:hover{box-shadow:var(--sh);transform:translateY(-1px);}
+.qa-tile-icon{font-size:20px;display:block;margin-bottom:6px;}
+.qa-tile-label{font-size:10px;font-weight:600;color:var(--ink-3);line-height:1.3;}
+.appt-row{background:var(--white);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh-s);margin-bottom:8px;transition:box-shadow .15s;}
+.appt-row:hover{box-shadow:var(--sh);}
+.appt-av{width:40px;height:40px;border-radius:50%;background:var(--indigo-l);color:var(--indigo);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+.appt-info{flex:1;min-width:0;}
+.appt-name{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.appt-meta{font-size:12px;color:var(--ink-3);margin-top:1px;}
+.appt-time{font-size:11px;font-weight:600;color:var(--indigo);margin-top:2px;}
+.notice-row{background:var(--ok-bg);border-radius:var(--r);padding:14px;display:flex;align-items:center;gap:12px;}
+.preview-card{background:var(--white);border-radius:var(--r);border:1.5px solid var(--teal-l);box-shadow:var(--sh-s);padding:16px;}
+.preview-inner{background:var(--surface);border-radius:var(--rs);border:1px solid var(--line);padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.preview-flow{font-size:12px;color:var(--teal-d);font-weight:500;display:flex;align-items:center;flex-wrap:wrap;gap:4px;}
+.preview-flow .arrow{color:var(--ink-3);}
+.tab-bar{display:flex;background:var(--white);border-top:1px solid var(--line);position:fixed;bottom:0;left:0;right:0;z-index:100;}
+.tab-btn{flex:1;padding:10px 4px 12px;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-3);font-size:10px;font-weight:600;cursor:pointer;transition:color .15s;}
+.tab-btn.on{color:var(--indigo);}
+.tab-icon{font-size:20px;}
+.empty-state{text-align:center;padding:32px 20px;color:var(--ink-3);}
+.empty-state .es-icon{font-size:40px;margin-bottom:12px;}
+.empty-state p{font-size:14px;}
+.plan-box{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);padding:20px;margin:12px 16px 0;border:1.5px solid transparent;}
+.plan-box.featured{border-color:var(--indigo);}
+.plan-tag{display:inline-block;background:var(--indigo);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;letter-spacing:.04em;margin-bottom:10px;}
+.plan-name{font-size:18px;font-weight:700;letter-spacing:-.02em;}
+.plan-price{font-size:32px;font-weight:800;letter-spacing:-.03em;color:var(--indigo);margin:6px 0;}
+.plan-price sub{font-size:14px;font-weight:500;color:var(--ink-3);bottom:0;}
+.plan-feats{display:flex;flex-direction:column;gap:8px;margin:14px 0;}
+.pf{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--ink-2);}
+.pf-y{color:var(--ok);font-size:15px;}
+.pf-n{color:var(--muted-fg);}
+.pf.off{color:var(--muted-fg);}
+.link-box{background:var(--indigo-l);border:1.5px solid rgba(79,70,229,.2);border-radius:var(--rs);padding:12px 14px;font-size:13px;font-weight:600;color:var(--indigo);word-break:break-all;margin-bottom:10px;letter-spacing:-.01em;}
+.share-box{background:var(--white);border-radius:var(--r);padding:18px;margin:14px 16px 0;box-shadow:var(--sh);}
+.share-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.share-btn{border:none;border-radius:var(--rs);padding:13px 10px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .15s;}
+.share-btn:hover{opacity:.85;}
+.sh-wa{background:#E8FFF0;color:#065F46;}
+.sh-ig{background:#FDF2F8;color:#9D174D;}
+.sh-lk{background:var(--indigo-l);color:var(--indigo);}
+.sh-qr{background:var(--surface);color:var(--ink-2);}
+.wa-msg-box{background:var(--surface);border-radius:var(--rs);padding:14px;font-size:13px;line-height:1.65;color:var(--ink-2);border:1px solid var(--line);}
+
+/* ── CUSTOMER PAGE ── */
+#booking-view{background:#F0FDF9;}
+.cust-bar{background:var(--white);border-bottom:1px solid #CCFBF1;display:flex;align-items:center;padding:12px 16px;gap:12px;position:sticky;top:0;z-index:50;box-shadow:0 1px 8px rgba(13,148,136,.08);}
+.cust-bar-back{width:36px;height:36px;border-radius:50%;border:none;background:#CCFBF1;color:var(--teal-d);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0;transition:background .15s;}
+.cust-bar-back:hover{background:#99F6E4;}
+.cust-bar-info{flex:1;min-width:0;}
+.cust-bar-title{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cust-bar-sub{font-size:11px;color:var(--ink-3);margin-top:1px;}
+.cust-view-badge{flex-shrink:0;background:var(--teal-l);color:var(--teal-d);border:1px solid rgba(13,148,136,.2);border-radius:var(--rs);padding:4px 10px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+.cust-hero{background:linear-gradient(160deg,#0D9488,#0891B2);color:#fff;padding:24px 20px 28px;text-align:center;}
+.cust-av{width:72px;height:72px;border-radius:18px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 14px;}
+.cust-hero h2{font-size:20px;font-weight:700;letter-spacing:-.02em;}
+.cust-hero p{font-size:13px;color:rgba(255,255,255,.75);margin-top:4px;}
+.cust-loc-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);border-radius:var(--rs);padding:5px 11px;font-size:12px;margin-top:10px;font-weight:500;}
+.cust-body{padding:20px 16px 100px;}
+.cust-section{margin-bottom:24px;}
+.cust-section-head{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:12px;}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.svc-item{background:var(--white);border-radius:var(--r);border:1.5px solid var(--line);padding:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:all .15s;margin-bottom:8px;box-shadow:var(--sh-s);}
+.svc-item:hover{border-color:var(--teal);}
+.svc-item.on{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.1);}
+.svc-name{font-size:15px;font-weight:600;color:var(--ink);}
+.svc-dur{font-size:12px;color:var(--ink-3);margin-top:2px;}
+.svc-price{font-size:17px;font-weight:700;color:var(--teal);}
+.slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.t-slot{background:var(--white);border:1.5px solid var(--line);border-radius:var(--rs);padding:11px 8px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;color:var(--ink-2);}
+.t-slot:hover{border-color:var(--teal);color:var(--teal);}
+.t-slot.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600;}
+.t-slot.booked{background:var(--surface);border-color:transparent;color:var(--muted-fg);cursor:not-allowed;font-size:11px;text-decoration:line-through;}
+.cust-cta{position:fixed;bottom:0;left:0;right:0;padding:12px 16px 20px;background:linear-gradient(to top,#F0FDF9 70%,transparent);}
+
+/* ── SUCCESS ── */
+#success-view{background:var(--white);}
+.suc-bar{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--white);z-index:10;}
+.suc-bar-title{font-size:15px;font-weight:700;}
+.suc-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center;}
+.suc-icon{font-size:64px;margin-bottom:20px;animation:pop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.suc-title{font-size:24px;font-weight:800;letter-spacing:-.03em;margin-bottom:8px;}
+.suc-sub{font-size:15px;color:var(--ink-3);line-height:1.6;max-width:280px;}
+.conf-table{width:100%;max-width:340px;background:var(--surface);border-radius:var(--r);padding:16px;margin:20px auto;border:1px solid var(--line);text-align:left;}
+.conf-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);}
+.conf-row:last-child{border-bottom:none;}
+.conf-key{font-size:13px;color:var(--ink-3);}
+.conf-val{font-size:13px;font-weight:600;color:var(--ink);text-align:right;}
+.conf-val.green{color:var(--ok);}
+.suc-actions{width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;}
+
+/* ── LOADER ── */
+.loader-overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9998;gap:16px;}
+.loader-overlay.hidden{display:none;}
+.spinner{width:36px;height:36px;border:3px solid var(--line);border-top-color:var(--indigo);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loader-text{font-size:14px;color:var(--ink-3);font-weight:500;}
+
+/* ── UTILS ── */
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}
+.pb90{padding-bottom:90px;}
+.text-sm{font-size:13px;}.text-xs{font-size:12px;}.text-muted{color:var(--ink-3);}
+.fw700{font-weight:700;}
+@media(min-width:480px){
+  .ob-body,.cust-body,.dash-body,.landing-actions,#landing .sub{max-width:480px;margin-left:auto;margin-right:auto;}
+  .stat-cards{max-width:calc(480px - 32px);margin-left:auto;margin-right:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader-overlay hidden" id="loader">
+  <div class="spinner"></div>
+  <div class="loader-text" id="loader-text">Please wait...</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════
+     LANDING
+══════════════════════════════════════════ -->
+<div id="landing" class="screen active">
+  <div class="brand-mark">
+    <svg viewBox="0 0 32 32" fill="none">
+      <rect x="4" y="6" width="24" height="22" rx="4" stroke="white" stroke-width="2"/>
+      <path d="M4 12h24" stroke="white" stroke-width="2"/>
+      <rect x="10" y="4" width="2" height="5" rx="1" fill="white"/>
+      <rect x="20" y="4" width="2" height="5" rx="1" fill="white"/>
+      <rect x="9" y="17" width="4" height="4" rx="1" fill="white" opacity=".8"/>
+      <rect x="14" y="17" width="4" height="4" rx="1" fill="white" opacity=".8"/>
+      <rect x="19" y="17" width="4" height="4" rx="1" fill="white" opacity=".8"/>
+    </svg>
+  </div>
+  <h1>Book<em>Easy</em></h1>
+  <p class="sub">Smart appointment booking, built for local businesses across Maharashtra.</p>
+  <div class="feature-list">
+    <div class="feature-pill">WhatsApp Reminders <span>Auto</span></div>
+    <div class="feature-pill">UPI Payments <span>Instant</span></div>
+    <div class="feature-pill">Live Dashboard <span>Real-time</span></div>
+    <div class="feature-pill">Kalyan &amp; Beyond</div>
+  </div>
+  <div class="landing-actions">
+    <button class="btn btn-primary" onclick="go('onboarding')">Get Started Free</button>
+    <button class="btn btn-ghost-white" onclick="previewDemo()">View Demo</button>
+  </div>
+  <p class="trust-line">Trusted by 240+ local businesses · Setup in under 3 minutes</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ONBOARDING
+══════════════════════════════════════════ -->
+<div id="onboarding" class="screen">
+  <div class="ob-top">
+    <div class="ob-nav">
+      <button class="back-btn" onclick="onboardBack()">&#8592;</button>
+      <span class="owner-tag">Business Setup</span>
+    </div>
+    <div class="progress-bar">
+      <div class="pip on" id="pip1"></div>
+      <div class="pip" id="pip2"></div>
+      <div class="pip" id="pip3"></div>
+    </div>
+    <h2 id="ob-h">What type of business do you run?</h2>
+    <p id="ob-p">We'll customise services, time slots, and reminders for you.</p>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="ob-body" id="step1">
+    <div class="biz-grid">
+      <div class="biz-tile" onclick="pickBiz('salon',this)"><span class="biz-tile-icon">💇</span><div class="biz-tile-name">Salon / Parlour</div><div class="biz-tile-hint">Hair, beauty, makeup</div></div>
+      <div class="biz-tile" onclick="pickBiz('clinic',this)"><span class="biz-tile-icon">🏥</span><div class="biz-tile-name">Clinic / Doctor</div><div class="biz-tile-hint">GP, dentist, physio</div></div>
+      <div class="biz-tile" onclick="pickBiz('tutor',this)"><span class="biz-tile-icon">📚</span><div class="biz-tile-name">Tutor / Classes</div><div class="biz-tile-hint">Tuitions, coaching</div></div>
+      <div class="biz-tile" onclick="pickBiz('yoga',this)"><span class="biz-tile-icon">🧘</span><div class="biz-tile-name">Yoga / Fitness</div><div class="biz-tile-hint">Classes, training</div></div>
+      <div class="biz-tile" onclick="pickBiz('spa',this)"><span class="biz-tile-icon">💆</span><div class="biz-tile-name">Spa / Massage</div><div class="biz-tile-hint">Wellness, therapy</div></div>
+      <div class="biz-tile" onclick="pickBiz('other',this)"><span class="biz-tile-icon">🏪</span><div class="biz-tile-name">Other</div><div class="biz-tile-hint">Any service business</div></div>
+    </div>
+    <div class="mt16"><button class="btn btn-primary" id="btn1" onclick="goStep(2)" disabled>Continue</button></div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="ob-body" id="step2" style="display:none">
+    <div class="field"><label>Business Name</label><input id="biz-name" placeholder="e.g. Priya Beauty Parlour" oninput="chk2()"></div>
+    <div class="field"><label>Your Name</label><input id="owner-name" placeholder="e.g. Priya Sharma" oninput="chk2()"></div>
+    <div class="field"><label>Mobile Number</label><input id="owner-ph" type="tel" placeholder="+91 98765 43210" oninput="chk2()"></div>
+    <div class="field"><label>City</label><input id="owner-city" value="Kalyan, Maharashtra" oninput="chk2()"></div>
+    <button class="btn btn-primary" id="btn2" onclick="goStep(3)" disabled>Continue</button>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="ob-body" id="step3" style="display:none">
+    <p class="text-sm text-muted" style="margin-bottom:14px">Select the services you offer — you can edit later</p>
+    <div class="tag-wrap" id="tag-wrap"></div>
+    <div class="field mt16">
+      <label>Working Hours</label>
+      <select id="work-hrs">
+        <option>9 AM – 6 PM</option><option>10 AM – 8 PM</option>
+        <option>8 AM – 9 PM</option><option>24 / 7 (by appointment)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Appointment Slot Duration</label>
+      <select id="slot-dur">
+        <option>30 minutes</option><option>45 minutes</option>
+        <option>1 hour</option><option>1.5 hours</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="finishOnboard()">Set Up My BookEasy</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     OWNER DASHBOARD
+══════════════════════════════════════════ -->
+<div id="dashboard" class="screen">
+  <div class="dash-top-bar">
+    <div class="dash-nav">
+      <div class="dash-wordmark">Book<em>Easy</em></div>
+      <button class="dash-notif-btn">🔔</button>
+    </div>
+    <div class="dash-greeting">Good day, <span id="d-owner">Owner</span></div>
+    <div class="dash-sub" id="d-sub">Your Business · Kalyan</div>
+  </div>
+
+  <!-- Home tab -->
+  <div id="t-home" class="pb90">
+    <div class="stat-cards">
+      <div class="stat-card"><div class="stat-label">Today</div><div class="stat-value" id="st-today">—</div><div class="stat-delta" id="st-delta">Loading...</div></div>
+      <div class="stat-card"><div class="stat-label">This Month</div><div class="stat-value">₹<span id="st-rev">—</span></div><div class="stat-delta">Payments collected</div></div>
+    </div>
+    <div class="dash-body">
+      <div class="sh">Quick Actions</div>
+      <div class="qa-row">
+        <button class="qa-tile" onclick="go('booking-view')"><span class="qa-tile-icon">📱</span><div class="qa-tile-label">Customer Page</div></button>
+        <button class="qa-tile" onclick="switchTab('share')"><span class="qa-tile-icon">🔗</span><div class="qa-tile-label">Share Link</div></button>
+        <button class="qa-tile" onclick="switchTab('plans')"><span class="qa-tile-icon">⬆</span><div class="qa-tile-label">Upgrade</div></button>
+        <button class="qa-tile" onclick="switchTab('cal')"><span class="qa-tile-icon">📅</span><div class="qa-tile-label">Calendar</div></button>
+      </div>
+      <div class="sh">Today — <span id="d-date" style="font-weight:500;text-transform:none;font-size:12px;"></span></div>
+      <div id="appt-list"><div class="empty-state"><div class="es-icon">📅</div><p>No appointments yet today</p></div></div>
+      <div class="mt16">
+        <div class="sh">Your Customer Booking Page</div>
+        <div class="preview-card">
+          <p class="text-sm text-muted" style="margin-bottom:12px">Share this link with customers — they book, pay online, and get reminded automatically.</p>
+          <div class="preview-inner">
+            <span style="font-size:28px" id="prev-icon">💇</span>
+            <div>
+              <div class="fw700 text-sm" id="prev-name">Your Business</div>
+              <div class="text-xs text-muted">📍 <span id="prev-city">Kalyan</span> · <span id="prev-type">Business</span></div>
+            </div>
+          </div>
+          <div class="preview-flow">
+            <span>Pick service</span><span class="arrow">→</span>
+            <span>Choose date &amp; time</span><span class="arrow">→</span>
+            <span>Pay via UPI</span><span class="arrow">→</span>
+            <span>WhatsApp reminder</span>
+          </div>
+          <button class="btn btn-teal mt12 btn-sm" onclick="go('booking-view')">Open Customer Page Preview</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendar tab -->
+  <div id="t-cal" style="display:none;" class="pb90">
+    <div class="dash-body" style="padding-top:20px;">
+      <div class="sh">This Week</div>
+      <div class="cal-strip" id="week-strip"></div>
+      <div class="divider"></div>
+      <div id="cal-appts"><div class="empty-state"><div class="es-icon">📅</div><p>No appointments for this date</p></div></div>
+    </div>
+  </div>
+
+  <!-- Plans tab -->
+  <div id="t-plans" style="display:none;" class="pb90">
+    <div style="padding:24px 16px 8px;"><div style="font-size:22px;font-weight:800;letter-spacing:-.03em;">Plans &amp; Pricing</div><div class="text-sm text-muted mt8">Start free. Upgrade when you're ready to grow.</div></div>
+    <div class="plan-box">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">Free<sub> / forever</sub></div>
+      <div class="plan-feats">
+        <div class="pf"><span class="pf-y">✓</span>Up to 30 bookings / month</div>
+        <div class="pf"><span class="pf-y">✓</span>Your own booking link</div>
+        <div class="pf"><span class="pf-y">✓</span>Basic dashboard</div>
+        <div class="pf off"><span class="pf-n">✗</span>WhatsApp reminders</div>
+        <div class="pf off"><span class="pf-n">✗</span>Online payments</div>
+      </div>
+      <button class="btn btn-muted" disabled>Current Plan</button>
+    </div>
+    <div class="plan-box featured">
+      <div class="plan-tag">Most Popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">₹1,499<sub> / month</sub></div>
+      <div class="plan-feats">
+        <div class="pf"><span class="pf-y">✓</span>Unlimited bookings</div>
+        <div class="pf"><span class="pf-y">✓</span>Auto WhatsApp reminders</div>
+        <div class="pf"><span class="pf-y">✓</span>UPI &amp; card payments</div>
+        <div class="pf"><span class="pf-y">✓</span>Customer history &amp; notes</div>
+        <div class="pf"><span class="pf-y">✓</span>Google Calendar sync</div>
+        <div class="pf"><span class="pf-y">✓</span>Priority support</div>
+      </div>
+      <button class="btn btn-primary mt12" onclick="startUpgrade('pro',1499)">Upgrade to Pro</button>
+    </div>
+    <div class="plan-box" style="margin-bottom:16px;">
+      <div class="plan-name">Business</div>
+      <div class="plan-price">₹2,999<sub> / month</sub></div>
+      <div class="plan-feats">
+        <div class="pf"><span class="pf-y">✓</span>Everything in Pro</div>
+        <div class="pf"><span class="pf-y">✓</span>Up to 3 staff members</div>
+        <div class="pf"><span class="pf-y">✓</span>Custom branding &amp; colours</div>
+        <div class="pf"><span class="pf-y">✓</span>Google review collection</div>
+        <div class="pf"><span class="pf-y">✓</span>Monthly analytics report</div>
+      </div>
+      <button class="btn btn-outline mt12" onclick="startUpgrade('business',2999)">Upgrade to Business</button>
+    </div>
+  </div>
+
+  <!-- Share tab -->
+  <div id="t-share" style="display:none;" class="pb90">
+    <div style="padding:24px 16px 8px;"><div style="font-size:22px;font-weight:800;letter-spacing:-.03em;">Share Your Link</div><div class="text-sm text-muted mt8">Customers tap it, book, pay, and get reminded — you do nothing.</div></div>
+    <div style="padding:0 16px;">
+      <div class="sh mt16">Your Booking Link</div>
+      <div class="link-box" id="share-link">Loading...</div>
+      <button class="btn btn-primary btn-sm mt8" onclick="copyLink()">Copy Link</button>
+    </div>
+    <div class="share-box">
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px;">Share Via</div>
+      <div class="share-grid">
+        <button class="share-btn sh-wa" onclick="shareWA()">💬 WhatsApp</button>
+        <button class="share-btn sh-ig" onclick="copyLink()">📸 Instagram</button>
+        <button class="share-btn sh-lk" onclick="copyLink()">🔗 Copy Link</button>
+        <button class="share-btn sh-qr" onclick="toast('QR download coming soon!')">▦ QR Code</button>
+      </div>
+    </div>
+    <div class="share-box">
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;">📱 WhatsApp Message (Hindi)</div>
+      <div class="wa-msg-box" id="wa-msg-box">नमस्ते! 🙏<br>अब आप घर बैठे appointment book कर सकते हैं।<br><br>👇 इस link पर click करें:<br><b id="wa-link">Loading...</b><br><br>✅ Online payment &nbsp;✅ WhatsApp reminder मिलेगा<br><br>आज ही book करें!</div>
+      <button class="btn btn-wa btn-sm mt8" onclick="copyWAMsg()">Copy &amp; Send on WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn on" id="tb-home" onclick="switchTab('home')"><span class="tab-icon">⌂</span>Home</button>
+    <button class="tab-btn" id="tb-cal" onclick="switchTab('cal')"><span class="tab-icon">📅</span>Calendar</button>
+    <button class="tab-btn" id="tb-plans" onclick="switchTab('plans')"><span class="tab-icon">★</span>Plans</button>
+    <button class="tab-btn" id="tb-share" onclick="switchTab('share')"><span class="tab-icon">↗</span>Share</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CUSTOMER BOOKING PAGE
+══════════════════════════════════════════ -->
+<div id="booking-view" class="screen">
+  <div class="cust-bar">
+    <button class="cust-bar-back" onclick="go('dashboard')">&#8592;</button>
+    <div class="cust-bar-info">
+      <div class="cust-bar-title" id="ct-name">Loading...</div>
+      <div class="cust-bar-sub">Online Booking · Kalyan, Maharashtra</div>
+    </div>
+    <div class="cust-view-badge">Customer View</div>
+  </div>
+  <div class="cust-hero">
+    <div class="cust-av" id="ct-icon">💇</div>
+    <h2 id="ct-biz">Loading...</h2>
+    <p id="ct-type">Service Business</p>
+    <div class="cust-loc-tag">📍 <span id="ct-city">Kalyan, Maharashtra</span></div>
+  </div>
+  <div class="cust-body">
+    <div class="cust-section">
+      <div class="cust-section-head"><div class="step-num">1</div>Choose a Service</div>
+      <div id="svc-list"></div>
+    </div>
+    <div class="cust-section">
+      <div class="cust-section-head"><div class="step-num">2</div>Select a Date</div>
+      <div class="cal-strip" id="date-strip"></div>
+    </div>
+    <div class="cust-section">
+      <div class="cust-section-head"><div class="step-num">3</div>Pick a Time</div>
+      <div class="slots-grid" id="time-grid"></div>
+    </div>
+    <div class="cust-section">
+      <div class="cust-section-head"><div class="step-num">4</div>Your Details</div>
+      <div class="field field-teal"><label>Your Name</label><input id="c-name" placeholder="Enter your name"></div>
+      <div class="field field-teal">
+        <label>Mobile Number</label>
+        <input id="c-ph" type="tel" placeholder="+91 XXXXX XXXXX">
+        <div class="text-xs text-muted mt8">We'll send your booking reminder on WhatsApp</div>
+      </div>
+    </div>
+  </div>
+  <div class="cust-cta">
+    <button class="btn btn-teal" id="pay-btn" onclick="startPayment()">Confirm &amp; Pay via UPI</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SUCCESS
+══════════════════════════════════════════ -->
+<div id="success-view" class="screen">
+  <div class="suc-bar">
+    <button class="back-btn back-btn-dark" onclick="go('booking-view')">&#8592;</button>
+    <div class="suc-bar-title">Booking Confirmed</div>
+  </div>
+  <div class="suc-body">
+    <div class="suc-icon">✅</div>
+    <div class="suc-title">You're booked!</div>
+    <p class="suc-sub">Your appointment is confirmed. A WhatsApp reminder will be sent 24 hours before.</p>
+    <div class="conf-table">
+      <div class="conf-row"><span class="conf-key">Business</span><span class="conf-val" id="cf-biz">—</span></div>
+      <div class="conf-row"><span class="conf-key">Service</span><span class="conf-val" id="cf-svc">—</span></div>
+      <div class="conf-row"><span class="conf-key">Date</span><span class="conf-val" id="cf-date">—</span></div>
+      <div class="conf-row"><span class="conf-key">Time</span><span class="conf-val" id="cf-time">—</span></div>
+      <div class="conf-row"><span class="conf-key">Paid</span><span class="conf-val green" id="cf-amt">—</span></div>
+    </div>
+    <div class="suc-actions">
+      <button class="btn btn-wa" onclick="toast('WhatsApp reminder will be sent 24 hrs before your appointment!')">Get WhatsApp Reminder</button>
+      <button class="btn btn-outline" onclick="go('booking-view')">Book Another Appointment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG — Vercel injects these at build time
+// ══════════════════════════════════════════
+const API = '';  // same origin — /api/...
+const RAZORPAY_KEY = '__RAZORPAY_KEY_ID__'; // replaced by env at runtime
+
+// ══════════════════════════════════════════
+// BIZ DATA
+// ══════════════════════════════════════════
+const BIZ = {
+  salon:{icon:'💇',label:'Salon & Beauty',services:[{n:'Hair Cut',p:300,d:'30 min'},{n:'Hair Colour',p:1200,d:'2 hrs'},{n:'Facial',p:600,d:'1 hr'},{n:'Threading',p:60,d:'15 min'},{n:'Waxing',p:400,d:'45 min'},{n:'Manicure',p:350,d:'45 min'},{n:'Pedicure',p:450,d:'1 hr'},{n:'Bridal Makeup',p:5000,d:'3 hrs'}],tags:['Hair Cut','Hair Colour','Facial','Threading','Waxing','Manicure','Pedicure','Bridal Makeup'],slots:['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM','12:00 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM','5:00 PM']},
+  clinic:{icon:'🏥',label:'Clinic / Doctor',services:[{n:'General Consultation',p:300,d:'30 min'},{n:'Follow-up Visit',p:150,d:'15 min'},{n:'Health Check-up',p:800,d:'1 hr'},{n:'Dental Cleaning',p:600,d:'45 min'},{n:'Physiotherapy',p:500,d:'1 hr'},{n:'Blood Test',p:400,d:'30 min'}],tags:['General Consultation','Follow-up Visit','Health Check-up','Dental Cleaning','Physiotherapy','Blood Test'],slots:['9:00 AM','9:20 AM','9:40 AM','10:00 AM','10:20 AM','10:40 AM','11:00 AM','11:20 AM','4:00 PM','4:20 PM','4:40 PM','5:00 PM']},
+  tutor:{icon:'📚',label:'Tuition / Coaching',services:[{n:'Maths (Class 10)',p:400,d:'1 hr'},{n:'Science (Class 10)',p:400,d:'1 hr'},{n:'Physics (Class 12)',p:500,d:'1 hr'},{n:'Chemistry (Class 12)',p:500,d:'1 hr'},{n:'English Speaking',p:350,d:'45 min'},{n:'JEE Foundation',p:600,d:'1.5 hrs'}],tags:['Maths','Science','Physics','Chemistry','English Speaking','JEE Foundation','NEET Prep','UPSC'],slots:['7:00 AM','8:00 AM','4:00 PM','5:00 PM','6:00 PM','7:00 PM','8:00 PM']},
+  yoga:{icon:'🧘',label:'Yoga / Fitness',services:[{n:'Yoga Class',p:300,d:'1 hr'},{n:'Personal Training',p:600,d:'1 hr'},{n:'Zumba Class',p:250,d:'45 min'},{n:'Weight Loss Program',p:400,d:'1 hr'},{n:'Meditation Session',p:200,d:'30 min'},{n:'Monthly Membership',p:1500,d:'30 days'}],tags:['Yoga Class','Personal Training','Zumba','Weight Loss','Meditation','Monthly Membership'],slots:['6:00 AM','7:00 AM','8:00 AM','5:00 PM','6:00 PM','7:00 PM']},
+  spa:{icon:'💆',label:'Spa & Wellness',services:[{n:'Full Body Massage',p:1200,d:'1 hr'},{n:'Head Massage',p:400,d:'30 min'},{n:'Aromatherapy',p:1500,d:'1.5 hrs'},{n:'Hot Stone Therapy',p:1800,d:'1.5 hrs'},{n:'Foot Massage',p:500,d:'30 min'},{n:'Couple Massage',p:2500,d:'1 hr'}],tags:['Full Body Massage','Head Massage','Aromatherapy','Hot Stone Therapy','Foot Massage','Couple Massage'],slots:['10:00 AM','11:00 AM','12:00 PM','1:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM']},
+  other:{icon:'🏪',label:'Service Business',services:[{n:'Consultation',p:500,d:'1 hr'},{n:'Standard Service',p:800,d:'1 hr'},{n:'Premium Service',p:1500,d:'2 hrs'},{n:'Quick Service',p:300,d:'30 min'}],tags:['Consultation','Basic Service','Standard Service','Premium Service','Home Visit'],slots:['9:00 AM','10:00 AM','11:00 AM','12:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM']}
+};
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let S = {
+  bizType:null, bizName:'', ownerName:'', phone:'', city:'Kalyan, Maharashtra',
+  selSvcs:[], selSvc:null, selDate:null, selTime:null, step:1,
+  businessId:null, slug:null, bookedSlots:[]
+};
+
+// ══════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════
+function showLoader(text='Please wait...'){
+  document.getElementById('loader-text').textContent=text;
+  document.getElementById('loader').classList.remove('hidden');
+}
+function hideLoader(){ document.getElementById('loader').classList.add('hidden'); }
+
+function toast(msg, duration=3000){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), duration);
+}
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='booking-view') renderCust();
+  if(id==='dashboard') loadDashData();
+}
+
+// ══════════════════════════════════════════
+// ONBOARDING
+// ══════════════════════════════════════════
+function onboardBack(){
+  if(S.step===1){ go('landing'); return; }
+  if(S.step===2){ swap('step2','step1'); setPips([true,false,false]); setOb('What type of business do you run?',"We'll customise services, time slots, and reminders for you."); S.step=1; return; }
+  if(S.step===3){ swap('step3','step2'); setPips([true,true,false]); setOb('Tell us about your business','This information appears on your customer booking page.'); S.step=2; }
+}
+function swap(h,s){ document.getElementById(h).style.display='none'; document.getElementById(s).style.display='block'; }
+function setPips(a){ ['pip1','pip2','pip3'].forEach((id,i)=>document.getElementById(id).classList.toggle('on',a[i])); }
+function setOb(h,p){ document.getElementById('ob-h').textContent=h; document.getElementById('ob-p').textContent=p; }
+
+function pickBiz(type,el){
+  document.querySelectorAll('.biz-tile').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on'); S.bizType=type;
+  document.getElementById('btn1').disabled=false;
+}
+function goStep(n){
+  if(n===2){ swap('step1','step2'); setPips([true,true,false]); setOb('Tell us about your business','This information appears on your customer booking page.'); S.step=2; }
+  else if(n===3){
+    S.bizName=document.getElementById('biz-name').value||'My Business';
+    S.ownerName=document.getElementById('owner-name').value.split(' ')[0]||'Owner';
+    S.phone=document.getElementById('owner-ph').value;
+    S.city=document.getElementById('owner-city').value||'Kalyan, Maharashtra';
+    swap('step2','step3'); setPips([true,true,true]);
+    setOb('Which services do you offer?','Select all that apply — you can change these later.');
+    document.getElementById('tag-wrap').innerHTML=BIZ[S.bizType].tags.map(t=>`<div class="tag" onclick="toggleSvc('${t}',this)">${t}</div>`).join('');
+    S.step=3;
+  }
+}
+function toggleSvc(name,el){ el.classList.toggle('on'); const i=S.selSvcs.indexOf(name); if(i>=0) S.selSvcs.splice(i,1); else S.selSvcs.push(name); }
+function chk2(){
+  document.getElementById('btn2').disabled=
+    !(document.getElementById('biz-name').value.length>1&&
+      document.getElementById('owner-name').value.length>1&&
+      document.getElementById('owner-ph').value.length>5);
+}
+
+async function finishOnboard(){
+  S.bizName=document.getElementById('biz-name').value||'My Business';
+  S.ownerName=document.getElementById('owner-name').value.split(' ')[0]||'Owner';
+  S.city=document.getElementById('owner-city').value||'Kalyan, Maharashtra';
+  if(!S.selSvcs.length) S.selSvcs=BIZ[S.bizType].tags.slice(0,4);
+
+  showLoader('Setting up your BookEasy...');
+  try {
+    const res = await fetch('/api/register', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        ownerName: document.getElementById('owner-name').value,
+        businessName: S.bizName,
+        phone: document.getElementById('owner-ph').value,
+        city: S.city,
+        bizType: S.bizType,
+        services: S.selSvcs,
+        workHours: document.getElementById('work-hrs').value,
+        slotDuration: document.getElementById('slot-dur').value
+      })
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error||'Registration failed');
+
+    S.businessId = data.business.id;
+    S.slug = data.business.slug;
+    // Save to localStorage so it persists across sessions
+    localStorage.setItem('be_business', JSON.stringify(data.business));
+
+    hideLoader();
+    renderDash(data.business);
+    go('dashboard');
+    toast('🎉 Your BookEasy is live!');
+  } catch(err){
+    hideLoader();
+    toast('❌ ' + err.message);
+  }
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDash(biz){
+  if(!biz) return;
+  const cfg = BIZ[biz.biz_type] || BIZ.other;
+  S.bizType = biz.biz_type;
+  S.bizName = biz.business_name;
+  S.slug = biz.slug;
+  S.businessId = biz.id;
+  S.selSvcs = biz.services || [];
+  S.city = biz.city;
+
+  document.getElementById('d-owner').textContent = biz.owner_name.split(' ')[0];
+  document.getElementById('d-sub').textContent = biz.business_name + ' · ' + (biz.city||'Kalyan');
+  document.getElementById('prev-icon').textContent = cfg.icon;
+  document.getElementById('prev-name').textContent = biz.business_name;
+  document.getElementById('prev-type').textContent = cfg.label;
+  document.getElementById('prev-city').textContent = biz.city||'Kalyan';
+  document.getElementById('d-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+  const link = `${location.origin}/book/${biz.slug}`;
+  document.getElementById('share-link').textContent = link;
+  document.getElementById('wa-link').textContent = link;
+
+  // Build week strip
+  const ws=document.getElementById('week-strip'); ws.innerHTML='';
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  for(let i=0;i<7;i++){
+    const d=new Date(); d.setDate(d.getDate()+i);
+    ws.innerHTML+=`<div class="cal-day${!i?' owner-sel':''}" onclick="pickWeekDay(this,'${d.toISOString().split('T')[0]}')"><div class="cal-day-name">${days[d.getDay()]}</div><div class="cal-day-num">${d.getDate()}</div></div>`;
+  }
+}
+
+async function loadDashData(){
+  const stored = localStorage.getItem('be_business');
+  if(!stored){ go('landing'); return; }
+  const biz = JSON.parse(stored);
+  renderDash(biz);
+
+  // Fetch today's bookings
+  const today = new Date().toISOString().split('T')[0];
+  try {
+    const res = await fetch(`/api/bookings?business_id=${biz.id}&date=${today}`);
+    const data = await res.json();
+    const bookings = data.bookings || [];
+    document.getElementById('st-today').textContent = bookings.length;
+    document.getElementById('st-delta').textContent = bookings.length + ' bookings today';
+
+    // Revenue (sum service prices)
+    const rev = bookings.reduce((sum,b)=>sum+(b.service_price||0),0);
+    document.getElementById('st-rev').textContent = (rev/100).toLocaleString('en-IN');
+
+    if(bookings.length){
+      document.getElementById('appt-list').innerHTML = bookings.map(b=>{
+        const ini=b.customer_name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+        const pc=b.status==='confirmed'?'pill-ok':b.status==='done'?'pill-muted':'pill-warn';
+        const pl=b.status==='confirmed'?'Confirmed':b.status==='done'?'Done':'Pending';
+        return`<div class="appt-row"><div class="appt-av">${ini}</div><div class="appt-info"><div class="appt-name">${b.customer_name}</div><div class="appt-meta">${b.service_name}</div><div class="appt-time">${b.booking_time}</div></div><span class="pill ${pc}">${pl}</span></div>`;
+      }).join('');
+    }
+  } catch(e){ console.error('Dashboard load error', e); }
+}
+
+async function pickWeekDay(el, date){
+  el.closest('.cal-strip').querySelectorAll('.cal-day').forEach(c=>c.classList.remove('owner-sel'));
+  el.classList.add('owner-sel');
+  if(!S.businessId) return;
+  const res = await fetch(`/api/bookings?business_id=${S.businessId}&date=${date}`);
+  const data = await res.json();
+  const bookings = data.bookings || [];
+  const container = document.getElementById('cal-appts');
+  if(!bookings.length){
+    container.innerHTML='<div class="empty-state"><div class="es-icon">📅</div><p>No appointments for this date</p></div>';
+    return;
+  }
+  container.innerHTML=bookings.map(b=>{
+    const ini=b.customer_name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return`<div class="appt-row"><div class="appt-av">${ini}</div><div class="appt-info"><div class="appt-name">${b.customer_name}</div><div class="appt-meta">${b.service_name}</div><div class="appt-time">${b.booking_time}</div></div></div>`;
+  }).join('');
+}
+
+function switchTab(tab){
+  ['home','cal','plans','share'].forEach(t=>{
+    document.getElementById('t-'+t).style.display='none';
+    document.getElementById('tb-'+t).classList.remove('on');
+  });
+  document.getElementById('t-'+tab).style.display='block';
+  document.getElementById('tb-'+tab).classList.add('on');
+}
+
+// ══════════════════════════════════════════
+// CUSTOMER BOOKING PAGE
+// ══════════════════════════════════════════
+async function renderCust(){
+  const cfg = BIZ[S.bizType||'salon'];
+  const bizName = S.bizName || 'Loading...';
+
+  ['ct-name','ct-biz'].forEach(id=>document.getElementById(id).textContent=bizName);
+  document.getElementById('ct-icon').textContent = cfg.icon;
+  document.getElementById('ct-type').textContent = cfg.label;
+  document.getElementById('ct-city').textContent = S.city||'Kalyan, Maharashtra';
+
+  S.selSvc=null; S.selDate=null; S.selTime=null; S.bookedSlots=[];
+
+  // Fetch already-booked slots for today
+  const today = new Date().toISOString().split('T')[0];
+  if(S.businessId){
+    try {
+      const res = await fetch(`/api/bookings?business_id=${S.businessId}&date=${today}`);
+      const data = await res.json();
+      S.bookedSlots = (data.bookings||[]).map(b=>b.booking_time);
+    } catch(e){}
+  }
+
+  // Services
+  const svcs = cfg.services.filter(s=>!S.selSvcs.length||S.selSvcs.includes(s.n));
+  document.getElementById('svc-list').innerHTML = svcs.map((s,i)=>`
+    <div class="svc-item" onclick="pickSvc(${i},'${s.n.replace(/'/g,"\\'")}',${s.p},'${s.d}',this)">
+      <div><div class="svc-name">${s.n}</div><div class="svc-dur">${s.d}</div></div>
+      <div class="svc-price">₹${s.p}</div>
+    </div>`).join('');
+
+  // Date strip
+  const ds = document.getElementById('date-strip'); ds.innerHTML='';
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  for(let i=0;i<10;i++){
+    const d=new Date(); d.setDate(d.getDate()+i);
+    const dateStr = d.toISOString().split('T')[0];
+    const disp = d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+    if(!i) S.selDate = dateStr;
+    ds.innerHTML+=`<div class="cal-day${!i?' cust-sel':''}" onclick="pickDate(this,'${dateStr}')"><div class="cal-day-name">${days[d.getDay()]}</div><div class="cal-day-num">${d.getDate()}</div></div>`;
+  }
+
+  renderSlots();
+}
+
+function renderSlots(){
+  const cfg = BIZ[S.bizType||'salon'];
+  document.getElementById('time-grid').innerHTML = cfg.slots.map(s=>{
+    const isBooked = S.bookedSlots.includes(s);
+    return`<div class="t-slot${isBooked?' booked':''}" onclick="${isBooked?'':'pickTime(this,\''+s+'\')'}">${isBooked?'Booked':s}</div>`;
+  }).join('');
+}
+
+function pickSvc(i,name,price,dur,el){ document.querySelectorAll('.svc-item').forEach(s=>s.classList.remove('on')); el.classList.add('on'); S.selSvc={name,price,dur}; }
+function pickDate(el,date){
+  el.closest('.cal-strip').querySelectorAll('.cal-day').forEach(c=>c.classList.remove('cust-sel'));
+  el.classList.add('cust-sel'); S.selDate=date;
+  // Refresh slots for this date
+  if(S.businessId){
+    fetch(`/api/bookings?business_id=${S.businessId}&date=${date}`)
+      .then(r=>r.json())
+      .then(data=>{ S.bookedSlots=(data.bookings||[]).map(b=>b.booking_time); renderSlots(); })
+      .catch(()=>{});
+  }
+}
+function pickTime(el,time){ document.querySelectorAll('.t-slot').forEach(s=>s.classList.remove('on')); el.classList.add('on'); S.selTime=time; }
+
+async function startPayment(){
+  if(!S.selSvc) return toast('Please choose a service');
+  if(!S.selTime) return toast('Please choose a time slot');
+  const name = document.getElementById('c-name').value;
+  const ph   = document.getElementById('c-ph').value;
+  if(!name) return toast('Please enter your name');
+  if(!ph||ph.length<6) return toast('Please enter your mobile number');
+
+  showLoader('Opening payment...');
+  try {
+    // Create Razorpay order
+    const orderRes = await fetch('/api/create-order', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ amount:S.selSvc.price, businessId:S.businessId, serviceName:S.selSvc.name })
+    });
+    const orderData = await orderRes.json();
+    if(!orderRes.ok) throw new Error(orderData.error||'Payment setup failed');
+
+    hideLoader();
+
+    // Open Razorpay checkout
+    const rzp = new Razorpay({
+      key: orderData.keyId,
+      amount: orderData.amount,
+      currency: 'INR',
+      order_id: orderData.orderId,
+      name: S.bizName,
+      description: S.selSvc.name,
+      prefill: { name, contact: ph },
+      theme: { color: '#0D9488' },
+      handler: async function(response){
+        showLoader('Confirming booking...');
+        // Verify payment
+        const verRes = await fetch('/api/verify-payment', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+            businessId: S.businessId,
+            amount: S.selSvc.price
+          })
+        });
+        const verData = await verRes.json();
+        if(!verData.verified) throw new Error('Payment could not be verified');
+
+        // Save booking
+        const bookRes = await fetch('/api/bookings', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({
+            businessId: S.businessId,
+            customerName: name,
+            customerPhone: ph,
+            serviceName: S.selSvc.name,
+            servicePrice: S.selSvc.price,
+            bookingDate: S.selDate,
+            bookingTime: S.selTime,
+            paymentId: response.razorpay_payment_id
+          })
+        });
+        const bookData = await bookRes.json();
+        if(!bookRes.ok) throw new Error(bookData.error||'Booking failed');
+
+        hideLoader();
+        // Show success
+        document.getElementById('cf-biz').textContent = S.bizName;
+        document.getElementById('cf-svc').textContent = S.selSvc.name;
+        document.getElementById('cf-date').textContent = new Date(S.selDate).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'long'});
+        document.getElementById('cf-time').textContent = S.selTime;
+        document.getElementById('cf-amt').textContent = '₹'+S.selSvc.price+' via UPI ✓';
+        go('success-view');
+      }
+    });
+    rzp.on('payment.failed', function(response){
+      hideLoader();
+      toast('❌ Payment failed: ' + response.error.description);
+    });
+    rzp.open();
+
+  } catch(err){
+    hideLoader();
+    toast('❌ ' + err.message);
+  }
+}
+
+// ══════════════════════════════════════════
+// PLANS — Upgrade flow
+// ══════════════════════════════════════════
+async function startUpgrade(plan, amount){
+  showLoader('Setting up upgrade...');
+  try {
+    const orderRes = await fetch('/api/create-order', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ amount, businessId:S.businessId, serviceName:'BookEasy '+plan+' Plan' })
+    });
+    const orderData = await orderRes.json();
+    if(!orderRes.ok) throw new Error(orderData.error);
+    hideLoader();
+
+    const rzp = new Razorpay({
+      key: orderData.keyId,
+      amount: orderData.amount,
+      currency:'INR',
+      order_id: orderData.orderId,
+      name:'BookEasy',
+      description: plan.charAt(0).toUpperCase()+plan.slice(1)+' Plan — Monthly',
+      theme:{ color:'#4F46E5' },
+      handler: function(response){
+        toast('🎉 Upgraded to '+plan+' plan! Refreshing...');
+        setTimeout(()=>location.reload(), 1500);
+      }
+    });
+    rzp.open();
+  } catch(err){ hideLoader(); toast('❌ ' + err.message); }
+}
+
+// ══════════════════════════════════════════
+// SHARE
+// ══════════════════════════════════════════
+function copyLink(){
+  const l = document.getElementById('share-link').textContent;
+  try{ navigator.clipboard.writeText(l); toast('✅ Link copied!'); }
+  catch(e){ toast('Link: ' + l); }
+}
+function shareWA(){
+  const l = document.getElementById('share-link').textContent;
+  const msg = encodeURIComponent(`नमस्ते! अब घर बैठे appointment book करें 👇\n${l}\n✅ Online payment ✅ WhatsApp reminder मिलेगा`);
+  window.open('https://wa.me/?text='+msg);
+}
+function copyWAMsg(){
+  const msg = document.getElementById('wa-msg-box').innerText;
+  try{ navigator.clipboard.writeText(msg); toast('✅ Message copied! Paste in WhatsApp.'); }
+  catch(e){ toast('Copy the message from the box above'); }
+}
+
+// ══════════════════════════════════════════
+// DEMO (without backend)
+// ══════════════════════════════════════════
+function previewDemo(){
+  S.bizType='salon'; S.bizName='Priya Beauty Parlour';
+  S.ownerName='Priya'; S.city='Kalyan, Maharashtra';
+  S.selSvcs=['Hair Cut','Facial','Threading','Waxing'];
+  S.businessId=null; S.slug='demo';
+  const demoBiz = { id:null, biz_type:'salon', business_name:'Priya Beauty Parlour', owner_name:'Priya', city:'Kalyan, Maharashtra', slug:'demo', services:S.selSvcs };
+  renderDash(demoBiz);
+  go('dashboard');
+  toast('Demo mode — data is not saved');
+}
+
+// ══════════════════════════════════════════
+// INIT — restore session on page load
+// ══════════════════════════════════════════
+(function init(){
+  const stored = localStorage.getItem('be_business');
+  if(stored){
+    const biz = JSON.parse(stored);
+    renderDash(biz);
+    go('dashboard');
+  }
+
+  // Check if URL is /book/:slug (customer booking route)
+  const path = location.pathname;
+  const bookMatch = path.match(/^\/book\/([^/]+)/);
+  if(bookMatch){
+    const slug = bookMatch[1];
+    fetch(`/api/business?slug=${slug}`)
+      .then(r=>r.json())
+      .then(data=>{
+        if(data.business){
+          const b = data.business;
+          S.bizType=b.biz_type; S.bizName=b.business_name;
+          S.businessId=b.id; S.slug=b.slug;
+          S.selSvcs=b.services||[]; S.city=b.city;
+          go('booking-view');
+        }
+      }).catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
